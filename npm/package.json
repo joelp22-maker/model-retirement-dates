@@ -1,0 +1,15 @@
+{
+  "name": "model-retirement-dates",
+  "version": "0.1.0",
+  "description": "When each AI model stops answering, keyed the way litellm names models (gpt-4o, azure/gpt-4o, bedrock/..., gemini/...). 400 keys, each with the vendor page and the sentence on it that states the date. Loads beside model_prices_and_context_window.json.",
+  "main": "index.js",
+  "bin": { "model-retirement-dates": "cli.js" },
+  "files": ["index.js", "cli.js", "model-retirement-dates.json", "README.md", "CHANGELOG.md", "LICENSE"],
+  "scripts": { "test": "node test.js" },
+  "keywords": ["litellm", "model-deprecation", "model-retirement", "deprecation-date", "end-of-life", "llm", "openai", "azure-openai", "bedrock", "vertex-ai", "model-lifecycle", "ai-models", "reference-data", "provenance"],
+  "homepage": "https://referencesource.org/ai-model-deprecation-and-retirement/",
+  "repository": { "type": "git", "url": "git+https://github.com/joelp22-maker/model-retirement-dates.git" },
+  "bugs": { "url": "https://github.com/joelp22-maker/model-retirement-dates/issues" },
+  "license": "CC0-1.0",
+  "engines": { "node": ">=14" }
+}
