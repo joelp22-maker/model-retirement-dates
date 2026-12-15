@@ -9,6 +9,7 @@ const USAGE = `model-retirement-dates — when a model stops answering, keyed th
   model-retirement-dates --within <days>     with --check; default 90
   model-retirement-dates --disagreements     keys where litellm's date and ours differ
   model-retirement-dates --only-here         keys litellm carries with no date of its own
+  model-retirement-dates --no-single-date    keys that stand for several versions with no one date held
   model-retirement-dates --keys              every key held
   --json                                     print the answer as JSON
 
@@ -17,15 +18,27 @@ Example:
 `;
 
 function line(r) {
-  const parts = [`${r.key}  ${r.retirement_date}`];
-  if (r.lifecycle_status) parts[0] += `  (${r.lifecycle_status})`;
-  if (r.model_version) parts.push(`    version ${r.model_version}`);
-  if (r.replacement_model) parts.push(`    replacement: ${r.replacement_model}`);
-  parts.push(`    ${r.provider}: ${r.source_url}`);
-  if (r.source_quote) parts.push(`    "${r.source_quote}"`);
-  if (r.agrees_with_litellm === false) {
-    parts.push(`    litellm's own file says ${r.litellm_deprecation_date}`);
+  let parts;
+  if (r.retirement_date == null) {
+    parts = [`${r.key}  no single date held`, `    ${r.retirement_date_note}`];
+  } else {
+    parts = [`${r.key}  ${r.retirement_date}`];
+    if (r.lifecycle_status) parts[0] += `  (${r.lifecycle_status})`;
+    if (r.model_version) parts.push(`    version ${r.model_version}`);
+    if (r.replacement_model) parts.push(`    replacement: ${r.replacement_model}`);
+    parts.push(`    ${r.provider}: ${r.source_url}`);
+    if (r.source_quote) parts.push(`    "${r.source_quote}"`);
+    if (r.basis === 'second_reading') {
+      parts.push(`    read ${r.date_read} on our record for another provider; row still on the page ${r.quote_confirmed_on_page}`);
+    }
+    if (r.agrees_with_litellm === false) {
+      parts.push(`    litellm's own file says ${r.litellm_deprecation_date}`);
+    }
   }
+  for (const v of r.versions || r.records || []) {
+    parts.push(`    version ${v.model_version || '-'}: ${v.retirement_date}  "${v.source_quote}"`);
+  }
+  if (r.versions_not_held) parts.push(`    versions with no date held: ${r.versions_not_held.join(', ')}`);
   if (r.record_url) parts.push(`    ${r.record_url}`);
   return parts.join('\n');
 }
@@ -48,8 +61,9 @@ function main(argv) {
     process.stdout.write(d.keys().join('\n') + '\n');
     return 0;
   }
-  if (args[0] === '--disagreements' || args[0] === '--only-here') {
-    const rows = args[0] === '--disagreements' ? d.disagreements() : d.onlyHere();
+  if (args[0] === '--disagreements' || args[0] === '--only-here' || args[0] === '--no-single-date') {
+    const rows = args[0] === '--disagreements' ? d.disagreements()
+      : args[0] === '--only-here' ? d.onlyHere() : d.noSingleDate();
     if (json) { process.stdout.write(JSON.stringify(rows, null, 2) + '\n'); return 0; }
     for (const r of rows) process.stdout.write(line(r) + '\n');
     process.stdout.write(`${rows.length} keys\n`);
@@ -65,6 +79,14 @@ function main(argv) {
       process.stdout.write(`${label}:\n`);
       for (const row of rows) {
         process.stdout.write(`  ${row.asked}  ${row.retirement_date}  (${row.days_left} days)\n`);
+      }
+    }
+    if (r.no_single_date.length) {
+      process.stdout.write('several versions, no single date held:\n');
+      for (const row of r.no_single_date) {
+        const held = (row.versions || row.records || [])
+          .map((v) => `${v.model_version || '-'} ${v.retirement_date}`).join(', ');
+        process.stdout.write(`  ${row.asked}  (held: ${held})\n`);
       }
     }
     if (r.unknown.length) {
