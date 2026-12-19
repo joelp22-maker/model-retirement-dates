@@ -1,0 +1,5 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "model-retirement-dates",
+  "description": "When each AI model stops answering, keyed the way litellm names models (gpt-4o, azure/gpt-4o, bedrock/..., gemini/...). Each key carries the vendor page and the sentence the date was read from; a key that stands for several versions lists each version. Loads beside model_prices_and_context_window.json."
+}

@@ -2,7 +2,7 @@
  "schema": "referencesource/model-retirement-dates/2",
  "what": "When each model stops answering, keyed the way litellm names models, with the vendor page and the sentence the date was read from. A key that stands for several versions lists each version with its own date and quote.",
  "source_of_dates": "https://referencesource.org/ai-model-deprecation-and-retirement/",
- "built": "2026-12-15",
+ "built": "2026-12-16",
  "key_space": {
   "from": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
   "litellm_keys_read": 7503,
@@ -30,7 +30,7 @@
   "keys_only_we_date": 38,
   "keys_whose_quote_states_the_date": 500,
   "keys_whose_quote_does_not_state_the_date": 25,
-  "keys_retired_by_the_build_date": 222,
+  "keys_retired_by_the_build_date": 223,
   "keys_whose_printed_status_the_date_has_overtaken": 46
  },
  "coverage": {
@@ -5915,7 +5915,7 @@
   "gemini/lyria-realtime-exp": {
    "retirement_date": "2026-12-15",
    "retirement_date_as_printed": "December 15, 2026",
-   "lifecycle_status": "Shut down",
+   "lifecycle_status": "Retired",
    "lifecycle_status_as_printed": "Shut down",
    "deprecation_announced": null,
    "replacement_model": null,
